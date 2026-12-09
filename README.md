@@ -6,7 +6,7 @@
 
 <br />
 
-[![Ouvrir le Portfolio](https://img.shields.io/badge/▶_OUVRIR_LE_PORTFOLIO_EN_DIRECT-c80e0e?style=for-the-badge&logoColor=white)](https://epigone99.github.io/EPIGONE/)
+[![Ouvrir le Portfolio](https://img.shields.io/badge/▶_OUVRIR_LE_PORTFOLIO_EN_DIRECT-c80e0e?style=for-the-badge&logoColor=white)](https://epigone99.github.io/Epigone99/)
 
 <br />
 
