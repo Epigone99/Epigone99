@@ -10,7 +10,7 @@
 
 <br />
 
-[![C99 / WASM](https://img.shields.io/badge/C99_/_WASM-0d0d10?style=flat-square&logo=c&logoColor=c80e0e)](https://epigone99.github.io/EPIGONE/)
+[![C99](https://img.shields.io/badge/C99_/_WASM-0d0d10?style=flat-square&logo=c&logoColor=c80e0e)](https://epigone99.github.io/Epigone99/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0d0d10?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/baptiste-repaux-a57264368/)
 
 </div>
