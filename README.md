@@ -10,9 +10,6 @@
 
 <br />
 
-[![React](https://img.shields.io/badge/React_19-0d0d10?style=flat-square&logo=react&logoColor=c80e0e)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-0d0d10?style=flat-square&logo=typescript&logoColor=c80e0e)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-0d0d10?style=flat-square&logo=vite&logoColor=c80e0e)](https://vite.dev/)
 [![C99 / WASM](https://img.shields.io/badge/C99_/_WASM-0d0d10?style=flat-square&logo=c&logoColor=c80e0e)](https://epigone99.github.io/EPIGONE/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0d0d10?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/baptiste-repaux-a57264368/)
 
