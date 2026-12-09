@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ChevronRight, Headphones } from 'lucide-react';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { GravityGrid, type GravityMode } from './components/GravityGrid';
 import { GravityItem } from './components/GravityItem';
 import { HackerTransitionOverlay, ScrambleText } from './components/HackerTransition';
@@ -140,7 +140,7 @@ const HOME_MENU: { id: ActivePane; num: string; label: string; sub: string }[] =
     id: 'profile',
     num: '3.',
     label: 'Parcours & Stack',
-    sub: 'Cursus Epitech, compétences & audio',
+    sub: 'Cursus Epitech & compétences',
   },
   {
     id: 'contact',
@@ -311,17 +311,6 @@ export default function App() {
                 GRAV
               </span>
             </div>
-
-            <a
-              href={PORTFOLIO_CONFIG.playlistUrl}
-              target="_blank"
-              rel="noreferrer"
-              title="Playlist recommandée (README.md)"
-              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-zinc-300/75 hover:text-red-500 transition-colors"
-            >
-              <Headphones className="w-3.5 h-3.5" />
-              AUDIO
-            </a>
 
             <span className="text-[11px] text-zinc-300/75 tabular-nums hidden sm:inline">{clock}</span>
 

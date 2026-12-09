@@ -1,4 +1,4 @@
-import { ExternalLink, GraduationCap, Headphones, Layers } from 'lucide-react';
+import { GraduationCap, Layers } from 'lucide-react';
 import { EPITECH_HIGHLIGHTS, PORTFOLIO_CONFIG, STACK_GROUPS } from '../../data/config';
 import type { EngineBackend } from '../../engines/iaEngine';
 
@@ -12,7 +12,7 @@ export function ProfileView({ backend }: ProfileViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-700/25 pb-3">
         <div>
           <span className="text-[10px] tracking-[0.2em] text-red-500/80 uppercase">
-            PRÉSENTATION // MODULE 04
+            PRÉSENTATION // PARCOURS
           </span>
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wider text-zinc-100 uppercase text-glow">
             {PORTFOLIO_CONFIG.brand} // ÉTUDIANT EPITECH
@@ -24,8 +24,8 @@ export function ProfileView({ backend }: ProfileViewProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-5 space-y-3">
-          <div className="border border-red-700/25 bg-black/55 p-3.5 space-y-3">
+        <div className="lg:col-span-5">
+          <div className="border border-red-700/25 bg-black/55 p-3.5 space-y-3 h-full">
             <div className="flex items-center gap-2 text-[11px] text-red-500/90 uppercase">
               <GraduationCap className="w-3.5 h-3.5" />
               <span>PARCOURS & PROJET PERSO</span>
@@ -44,28 +44,6 @@ export function ProfileView({ backend }: ProfileViewProps) {
             <blockquote className="text-[11px] italic text-red-500/90 pt-1">
               « {PORTFOLIO_CONFIG.motto} »
             </blockquote>
-          </div>
-
-          <div className="border border-red-700/25 bg-black/55 p-3.5 space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-red-500/90">
-              <span className="flex items-center gap-1.5">
-                <Headphones className="w-3.5 h-3.5" />
-                AUDIO LINK (README.MD)
-              </span>
-              <span className="text-zinc-400/60">PLAYLIST</span>
-            </div>
-            <p className="text-[11px] text-zinc-300/75">
-              La playlist qui accompagne le projet Ia_Beginner.
-            </p>
-            <a
-              href={PORTFOLIO_CONFIG.playlistUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="ep-key inline-flex items-center gap-2 px-3 py-1.5 text-xs uppercase tracking-wider text-zinc-200"
-            >
-              Ouvrir sur YouTube Music
-              <ExternalLink className="w-3.5 h-3.5 text-red-500" />
-            </a>
           </div>
         </div>
 

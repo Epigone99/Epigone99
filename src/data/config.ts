@@ -7,10 +7,10 @@ export const PORTFOLIO_CONFIG = {
     "Étudiant en informatique à Epitech. En parallèle de mes projets de base du cursus (C, programmation système, projets graphiques CSFML et algorithmique), je développe un projet perso — Ia_Beginner — pour apprendre le Machine Learning from scratch.",
   status: 'ÉTUDIANT EPITECH · DISPONIBLE',
   location: 'FRANCE',
-  playlistUrl: 'https://music.youtube.com/playlist?list=PLdTrqlab-MZ9pSTVaQEK2J-w9aN8w-9Za',
   email: 'contact@epigone.dev',
-  github: 'https://github.com/',
-  linkedin: 'https://linkedin.com/',
+  github: 'https://github.com/Epigone99',
+  githubHandle: 'Epigone99',
+  linkedin: 'https://www.linkedin.com/in/baptiste-repaux-a57264368/',
 };
 
 export const EPITECH_HIGHLIGHTS = [

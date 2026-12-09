@@ -72,9 +72,8 @@ export function ContactView() {
             <div className="text-[11px] text-red-500/90 uppercase">LIENS EXTERNES</div>
             <div className="flex flex-col gap-2">
               {[
-                { label: 'GITHUB', href: PORTFOLIO_CONFIG.github },
-                { label: 'LINKEDIN', href: PORTFOLIO_CONFIG.linkedin },
-                { label: 'PLAYLIST IA_BEGINNER', href: PORTFOLIO_CONFIG.playlistUrl },
+                { label: `GITHUB (${PORTFOLIO_CONFIG.githubHandle})`, href: PORTFOLIO_CONFIG.github },
+                { label: 'LINKEDIN (Baptiste Repaux)', href: PORTFOLIO_CONFIG.linkedin },
               ].map((link) => (
                 <a
                   key={link.label}
