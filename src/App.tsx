@@ -8,17 +8,26 @@ import { XorLab } from './components/labs/XorLab';
 import { CircleLab } from './components/labs/CircleLab';
 import { MnistLab } from './components/labs/MnistLab';
 import { MyHunterLab } from './components/labs/MyHunterLab';
+import { MyRadarLab } from './components/labs/MyRadarLab';
 import { GraphicsFolderView } from './components/views/GraphicsFolderView';
 import { IaFolderView } from './components/views/IaFolderView';
 import { ProfileView } from './components/views/ProfileView';
 import { ContactView } from './components/views/ContactView';
 import { PORTFOLIO_CONFIG } from './data/config';
+import {
+  PK_THEMES,
+  PK_THEME_ORDER,
+  applyPkTheme,
+  getInitialPkTheme,
+  type PkThemeId,
+} from './data/pkThemes';
 import { initWasmEngine, type EngineBackend } from './engines/iaEngine';
 
 type ActivePane =
   | 'launcher'
   | 'graphics'
   | 'my_hunter'
+  | 'my_radar'
   | 'ia'
   | 'xor'
   | 'circle'
@@ -63,6 +72,16 @@ const PANE_INFO: Record<ActivePane, PaneInfo> = {
       { id: 'my_hunter', label: 'MY_HUNTER (CYBER HUNTER)' },
     ],
     transitionLabel: 'PROJETS GRAPHIQUES / MY_HUNTER',
+  },
+  my_radar: {
+    parent: 'graphics',
+    section: 'graphics',
+    breadcrumbs: [
+      { id: 'launcher', label: 'ACCUEIL' },
+      { id: 'graphics', label: 'PROJETS GRAPHIQUES' },
+      { id: 'my_radar', label: 'MY_RADAR (TRAFIC AÉRIEN)' },
+    ],
+    transitionLabel: 'PROJETS GRAPHIQUES / MY_RADAR',
   },
   ia: {
     parent: 'launcher',
@@ -128,25 +147,25 @@ const HOME_MENU: { id: ActivePane; num: string; label: string; sub: string }[] =
     id: 'graphics',
     num: '1.',
     label: 'Projets Graphiques',
-    sub: 'Epitech CSFML · My_Hunter jouable',
+    sub: 'My_Hunter · My_Radar',
   },
   {
     id: 'ia',
     num: '2.',
     label: 'Ia_Beginner',
-    sub: 'Projet perso ML · XOR, Circle, M-MNIST',
+    sub: 'XOR · Circle · M-MNIST',
   },
   {
     id: 'profile',
     num: '3.',
     label: 'Parcours & Stack',
-    sub: 'Cursus Epitech & compétences',
+    sub: 'Epitech · Compétences',
   },
   {
     id: 'contact',
     num: '4.',
     label: 'Contact',
-    sub: 'Email, GitHub, LinkedIn & message',
+    sub: 'Email · GitHub · LinkedIn',
   },
 ];
 
@@ -160,12 +179,25 @@ const PANE_TRANSITION = {
 export default function App() {
   const [pane, setPane] = useState<ActivePane>('launcher');
   const [gravityMode, setGravityMode] = useState<GravityMode>('ATTRACT');
+  const [themeId, setThemeId] = useState<PkThemeId>(() => getInitialPkTheme());
   const [backend, setBackend] = useState<EngineBackend>('C-PORT/F32');
   const [clock, setClock] = useState('--.--.---- --:--:--');
   const [telemetry, setTelemetry] = useState({ x: 0, y: 0, active: false });
   const stageRef = useRef<HTMLDivElement | null>(null);
 
   const info = PANE_INFO[pane];
+  const activeTheme = PK_THEMES[themeId];
+
+  useEffect(() => {
+    applyPkTheme(themeId);
+  }, [themeId]);
+
+  const cycleTheme = useCallback(() => {
+    setThemeId((curr) => {
+      const idx = PK_THEME_ORDER.indexOf(curr);
+      return PK_THEME_ORDER[(idx + 1) % PK_THEME_ORDER.length];
+    });
+  }, []);
 
   useEffect(() => {
     initWasmEngine().then(setBackend);
@@ -193,7 +225,7 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
 
-  // Keyboard shortcuts (0-4 for top-level sections, Escape to go up a folder, G for gravity)
+  // Keyboard shortcuts (0-4 for top-level sections, Escape to go up a folder, G for gravity, T for Project_K theme)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -209,11 +241,13 @@ export default function App() {
       else if (e.key === '4') setPane('contact');
       else if (e.key.toLowerCase() === 'g' && pane !== 'my_hunter') {
         setGravityMode((m) => (m === 'ATTRACT' ? 'REPEL' : m === 'REPEL' ? 'OFF' : 'ATTRACT'));
+      } else if (e.key.toLowerCase() === 't' && pane !== 'my_hunter') {
+        cycleTheme();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pane]);
+  }, [pane, cycleTheme]);
 
   const handleMouseTelemetry = useCallback((x: number, y: number, active: boolean) => {
     setTelemetry({ x, y, active });
@@ -225,13 +259,17 @@ export default function App() {
 
   return (
     <div className="relative min-h-dvh w-full flex flex-col justify-between overflow-x-hidden">
-      {/* Full-viewport interactive Gravity-Bending Grid */}
-      <GravityGrid mode={gravityMode} onMouseTelemetry={handleMouseTelemetry} />
+      {/* Full-viewport interactive Gravity-Bending Wireframe Grid */}
+      <GravityGrid
+        mode={gravityMode}
+        accentRgb={activeTheme.accentRgb}
+        onMouseTelemetry={handleMouseTelemetry}
+      />
 
       {/* Subtle scanline + grain atmosphere */}
       <div className="noise-overlay fixed inset-0 z-[1] pointer-events-none" />
 
-      {/* Hacker-style transition sweep whenever switching views */}
+      {/* Project_K wireframe transition sweep whenever switching views */}
       <HackerTransitionOverlay paneKey={pane} targetPath={info.transitionLabel} />
 
       {/* Subtle viewport corner screws */}
@@ -240,14 +278,14 @@ export default function App() {
       <span className="ep-screw fixed bottom-2.5 left-2.5 z-30 hidden lg:block pointer-events-none" aria-hidden="true" />
       <span className="ep-screw fixed bottom-2.5 right-2.5 z-30 hidden lg:block pointer-events-none" aria-hidden="true" />
 
-      {/* TOP NAVIGATION BAR — Detailed clickable section breadcrumbs (no EP-01) */}
-      <header className="ep-hud-bar relative z-20 border-b border-red-700/25 px-4 sm:px-8 py-2.5">
+      {/* TOP NAVIGATION BAR — Project_K HUD strip with breadcrumbs */}
+      <header className="ep-hud-bar relative z-20 border-b pk-border px-4 sm:px-8 py-2.5">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setPane('launcher')}
-              className="font-display text-lg sm:text-xl font-extrabold tracking-[0.26em] text-zinc-100 hover:text-red-500 transition-colors cursor-pointer pr-2 border-r border-red-700/30"
+              className="font-display text-lg sm:text-xl font-extrabold tracking-[0.26em] pk-fg pk-hover-accent transition-colors cursor-pointer pr-2.5 border-r pk-border"
             >
               {PORTFOLIO_CONFIG.brand}
             </button>
@@ -256,9 +294,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPane(info.parent!)}
-                className="ep-key flex items-center gap-1 px-2 py-0.5 text-[11px] text-zinc-200 cursor-pointer"
+                className="ep-key flex items-center gap-1 px-2 py-0.5 text-[11px] pk-fg cursor-pointer"
               >
-                <ArrowLeft className="w-3 h-3 text-red-500" />
+                <ArrowLeft className="w-3 h-3 pk-accent" />
                 RETOUR
               </button>
             )}
@@ -269,16 +307,16 @@ export default function App() {
                 const isLast = idx === info.breadcrumbs.length - 1;
                 return (
                   <span key={step.id} className="inline-flex items-center gap-1">
-                    {idx > 0 && <ChevronRight className="w-3 h-3 text-zinc-600" />}
+                    {idx > 0 && <ChevronRight className="w-3 h-3 pk-muted" />}
                     {isLast ? (
-                      <span className="border border-red-700/50 bg-red-700/18 px-2 py-0.5 text-zinc-100 font-semibold">
+                      <span className="pk-badge px-2 py-0.5 font-semibold">
                         <ScrambleText text={step.label} />
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setPane(step.id)}
-                        className="px-1.5 py-0.5 text-zinc-400 hover:text-red-500 transition-colors cursor-pointer"
+                        className="px-1.5 py-0.5 pk-muted pk-hover-accent transition-colors cursor-pointer"
                       >
                         {step.label}
                       </button>
@@ -291,31 +329,29 @@ export default function App() {
 
           <div className="flex items-center gap-3">
             {/* Hardware LEDs */}
-            <div className="hidden xl:flex items-center gap-3 pr-3 border-r border-red-700/20 text-[9px] tracking-[0.18em] text-zinc-300/60">
+            <div className="hidden xl:flex items-center gap-3 pr-3 border-r pk-border-subtle text-[9px] tracking-[0.18em] pk-muted">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-red-700 shadow-[0_0_8px_#cc0e0e]" />
+                <span className="w-1.5 h-1.5 rounded-full pk-led-on" />
                 PWR
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse shadow-[0_0_8px_#dc1414]" />
+                <span className="w-1.5 h-1.5 rounded-full pk-led-on animate-pulse" />
                 LINK
               </span>
               <span className="flex items-center gap-1.5">
                 <span
-                  className={`w-2 h-2 rounded-full transition-all duration-150 ${
-                    gravityMode !== 'OFF' && telemetry.active
-                      ? 'bg-red-500 shadow-[0_0_10px_#cc0e0e]'
-                      : 'bg-red-950 border border-red-700/40'
+                  className={`w-1.5 h-1.5 rounded-full transition-all duration-150 ${
+                    gravityMode !== 'OFF' && telemetry.active ? 'pk-led-on' : 'pk-led-off'
                   }`}
                 />
                 GRAV
               </span>
             </div>
 
-            <span className="text-[11px] text-zinc-300/75 tabular-nums hidden sm:inline">{clock}</span>
+            <span className="text-[11px] pk-muted tabular-nums hidden sm:inline">{clock}</span>
 
             <span className="ep-dymo hidden lg:inline-block px-2 py-0.5 text-[9px] font-semibold">
-              {PORTFOLIO_CONFIG.tagLine}
+              PROJECT_K // {activeTheme.shortLabel}
             </span>
           </div>
         </div>
@@ -349,7 +385,7 @@ export default function App() {
                     onClick={() => setPane(item.id)}
                     title={item.title}
                     className={`ep-key p-2.5 cursor-pointer ${
-                      active ? 'ep-key-active' : 'text-red-500/80 hover:text-zinc-100'
+                      active ? 'ep-key-active pk-accent' : 'pk-muted pk-hover-accent'
                     }`}
                   >
                     <svg viewBox="0 0 14 14" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.3">
@@ -376,20 +412,20 @@ export default function App() {
                           onClick={() => setPane('graphics')}
                           className="ep-grid-node group relative w-full aspect-[1.1/1] flex flex-col items-center justify-center gap-2.5 p-4 sm:p-5 cursor-pointer"
                         >
-                          <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-red-600" />
-                          <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 border-red-600" />
-                          <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 border-red-600" />
-                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-red-600" />
+                          <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l pk-corner" />
+                          <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r pk-corner" />
+                          <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l pk-corner" />
+                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r pk-corner" />
 
-                          <span className="absolute top-2 left-2.5 text-[10px] text-red-500/85">01</span>
-                          <span className="absolute top-2 right-2.5 text-[9px] text-emerald-400 tracking-wider">JEU LIVE</span>
+                          <span className="absolute top-2 left-2.5 text-[10px] pk-muted">01</span>
+                          <span className="absolute top-2 right-2.5 text-[9px] pk-accent tracking-wider">2 LIVE</span>
 
                           <svg
                             viewBox="0 0 64 64"
-                            className="w-14 h-14 sm:w-16 sm:h-16 text-red-500 group-hover:text-zinc-100 transition-colors"
+                            className="w-14 h-14 sm:w-16 sm:h-16 pk-muted pk-group-hover-accent transition-colors"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="2"
+                            strokeWidth="1.6"
                           >
                             <circle cx="32" cy="32" r="18" />
                             <circle cx="32" cy="32" r="7" strokeDasharray="3 2" />
@@ -397,10 +433,10 @@ export default function App() {
                             <circle cx="32" cy="32" r="2" fill="currentColor" />
                           </svg>
                           <div className="text-center">
-                            <span className="block font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-zinc-100 text-glow">
+                            <span className="block font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase pk-fg text-glow">
                               GRAPHIQUES
                             </span>
-                            <span className="block text-[10px] text-zinc-400 mt-0.5">My_Hunter · CSFML</span>
+                            <span className="block text-[10px] pk-muted mt-0.5">My_Hunter · My_Radar</span>
                           </div>
                         </button>
                       </GravityItem>
@@ -412,20 +448,20 @@ export default function App() {
                           onClick={() => setPane('ia')}
                           className="ep-grid-node group relative w-full aspect-[1.1/1] flex flex-col items-center justify-center gap-2.5 p-4 sm:p-5 cursor-pointer"
                         >
-                          <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-red-600" />
-                          <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 border-red-600" />
-                          <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 border-red-600" />
-                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-red-600" />
+                          <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l pk-corner" />
+                          <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r pk-corner" />
+                          <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l pk-corner" />
+                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r pk-corner" />
 
-                          <span className="absolute top-2 left-2.5 text-[10px] text-red-500/85">02</span>
-                          <span className="absolute top-2 right-2.5 text-[9px] text-emerald-400 tracking-wider">3 DÉMOS</span>
+                          <span className="absolute top-2 left-2.5 text-[10px] pk-muted">02</span>
+                          <span className="absolute top-2 right-2.5 text-[9px] pk-accent tracking-wider">3 DÉMOS</span>
 
                           <svg
                             viewBox="0 0 64 64"
-                            className="w-14 h-14 sm:w-16 sm:h-16 text-red-500 group-hover:text-zinc-100 transition-colors"
+                            className="w-14 h-14 sm:w-16 sm:h-16 pk-muted pk-group-hover-accent transition-colors"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="2"
+                            strokeWidth="1.6"
                           >
                             <circle cx="12" cy="20" r="4" />
                             <circle cx="12" cy="44" r="4" />
@@ -434,16 +470,16 @@ export default function App() {
                             <circle cx="32" cy="48" r="4" />
                             <circle cx="52" cy="32" r="5" />
                             <path
-                              strokeWidth="1.25"
-                              opacity="0.75"
+                              strokeWidth="1.2"
+                              opacity="0.7"
                               d="M16 20L28 16M16 20L28 32M16 20L28 48M16 44L28 16M16 44L28 32M16 44L28 48M36 16L47 32M36 32L47 32M36 48L47 32"
                             />
                           </svg>
                           <div className="text-center">
-                            <span className="block font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-zinc-100 text-glow">
+                            <span className="block font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase pk-fg text-glow">
                               IA_BEGINNER
                             </span>
-                            <span className="block text-[10px] text-zinc-400 mt-0.5">XOR · Circle · MNIST</span>
+                            <span className="block text-[10px] pk-muted mt-0.5">XOR · Circle · MNIST</span>
                           </div>
                         </button>
                       </GravityItem>
@@ -455,29 +491,29 @@ export default function App() {
                           onClick={() => setPane('profile')}
                           className="ep-grid-node group relative w-full aspect-[1.1/1] flex flex-col items-center justify-center gap-2.5 p-4 sm:p-5 cursor-pointer"
                         >
-                          <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-red-600" />
-                          <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 border-red-600" />
-                          <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 border-red-600" />
-                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-red-600" />
+                          <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l pk-corner" />
+                          <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r pk-corner" />
+                          <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l pk-corner" />
+                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r pk-corner" />
 
-                          <span className="absolute top-2 left-2.5 text-[10px] text-red-500/85">03</span>
+                          <span className="absolute top-2 left-2.5 text-[10px] pk-muted">03</span>
 
                           <svg
                             viewBox="0 0 64 64"
-                            className="w-14 h-14 sm:w-16 sm:h-16 text-red-500 group-hover:text-zinc-100 transition-colors"
+                            className="w-14 h-14 sm:w-16 sm:h-16 pk-muted pk-group-hover-accent transition-colors"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="2"
+                            strokeWidth="1.6"
                           >
                             <path d="M8 16h18l5 6h25v28H8z" />
                             <path d="M8 26h48" />
-                            <path strokeWidth="1.4" opacity="0.75" d="M16 34h18M16 40h28M16 46h14" />
+                            <path strokeWidth="1.3" opacity="0.7" d="M16 34h18M16 40h28M16 46h14" />
                           </svg>
                           <div className="text-center">
-                            <span className="block font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-zinc-100 text-glow">
+                            <span className="block font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase pk-fg text-glow">
                               PARCOURS
                             </span>
-                            <span className="block text-[10px] text-zinc-400 mt-0.5">Epitech & Stack</span>
+                            <span className="block text-[10px] pk-muted mt-0.5">Epitech & Stack</span>
                           </div>
                         </button>
                       </GravityItem>
@@ -489,28 +525,28 @@ export default function App() {
                           onClick={() => setPane('contact')}
                           className="ep-grid-node group relative w-full aspect-[1.1/1] flex flex-col items-center justify-center gap-2.5 p-4 sm:p-5 cursor-pointer"
                         >
-                          <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-red-600" />
-                          <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 border-red-600" />
-                          <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 border-red-600" />
-                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-red-600" />
+                          <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l pk-corner" />
+                          <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r pk-corner" />
+                          <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l pk-corner" />
+                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r pk-corner" />
 
-                          <span className="absolute top-2 left-2.5 text-[10px] text-red-500/85">04</span>
+                          <span className="absolute top-2 left-2.5 text-[10px] pk-muted">04</span>
 
                           <svg
                             viewBox="0 0 64 64"
-                            className="w-14 h-14 sm:w-16 sm:h-16 text-red-500 group-hover:text-zinc-100 transition-colors"
+                            className="w-14 h-14 sm:w-16 sm:h-16 pk-muted pk-group-hover-accent transition-colors"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="2"
+                            strokeWidth="1.6"
                           >
                             <rect x="8" y="14" width="48" height="36" />
                             <path d="M8 18l24 18 24-18" />
                           </svg>
                           <div className="text-center">
-                            <span className="block font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-zinc-100 text-glow">
+                            <span className="block font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase pk-fg text-glow">
                               CONTACT
                             </span>
-                            <span className="block text-[10px] text-zinc-400 mt-0.5">Email & Liens</span>
+                            <span className="block text-[10px] pk-muted mt-0.5">Email & Liens</span>
                           </div>
                         </button>
                       </GravityItem>
@@ -519,22 +555,19 @@ export default function App() {
                     {/* Right: First-page Presentation (Epitech + Graphics + Ia_Beginner) & Folder List */}
                     <div className="md:col-span-6 space-y-4">
                       <div className="space-y-2">
-                        <div className="inline-flex items-center gap-2 border border-red-700/50 bg-red-700/12 px-2.5 py-0.5 text-[10px] tracking-[0.2em] text-red-500 uppercase font-semibold">
+                        <div className="pk-badge inline-flex items-center gap-2 px-2.5 py-0.5 text-[10px] tracking-[0.2em] uppercase font-semibold">
                           <span>ÉTUDIANT À EPITECH</span>
-                          <span className="text-zinc-500">·</span>
-                          <span className="text-zinc-200">C / CSFML / SYSTÈMES</span>
+                          <span className="pk-muted">·</span>
+                          <span className="pk-fg">C / CSFML / SYSTÈMES</span>
                         </div>
 
-                        <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-wider text-zinc-100 uppercase text-glow leading-none">
-                          {PORTFOLIO_CONFIG.brand}<span className="text-red-600">////</span>
+                        <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-wider pk-fg uppercase text-glow leading-none">
+                          {PORTFOLIO_CONFIG.brand}<span className="pk-accent-secondary">////</span>
                         </h1>
 
-                        <p className="text-xs sm:text-[13px] leading-relaxed text-zinc-300/90 border-l-2 border-red-600 pl-3 py-0.5 bg-black/45">
-                          Étudiant à <strong className="text-zinc-100">Epitech</strong>. Découvre mes projets du cursus
-                          (comme <strong className="text-zinc-100">My_Hunter</strong> dans{' '}
-                          <strong className="text-red-500">Projets Graphiques</strong>) ainsi que mon projet perso{' '}
-                          <strong className="text-red-500">Ia_Beginner</strong> où j&apos;apprends le Machine Learning
-                          from scratch — tout est testable directement ici !
+                        <p className="pk-callout text-xs sm:text-[13px] leading-relaxed pk-muted pl-3 py-1.5 pr-2">
+                          Étudiant à <strong className="pk-fg">Epitech</strong>. Projets C / CSFML (<strong className="pk-fg">My_Hunter</strong>,{' '}
+                          <strong className="pk-fg">My_Radar</strong>) et travaux en réseaux de neurones (<strong className="pk-fg">Ia_Beginner</strong>).
                         </p>
                       </div>
 
@@ -548,12 +581,12 @@ export default function App() {
                                 className="ep-grid-node group w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left cursor-pointer"
                               >
                                 <span className="flex items-center gap-3">
-                                  <span className="text-red-500 font-bold text-sm">{item.num}</span>
-                                  <span className="text-sm font-semibold tracking-wider text-zinc-100 group-hover:translate-x-1 transition-transform uppercase">
+                                  <span className="pk-accent font-bold text-sm">{item.num}</span>
+                                  <span className="text-sm font-semibold tracking-wider pk-fg group-hover:translate-x-1 transition-transform uppercase">
                                     {item.label}
                                   </span>
                                 </span>
-                                <span className="text-[11px] text-zinc-400 group-hover:text-red-500 transition-colors">
+                                <span className="text-[11px] pk-muted pk-group-hover-accent transition-colors">
                                   {item.sub}
                                 </span>
                               </button>
@@ -562,9 +595,9 @@ export default function App() {
                         ))}
                       </ol>
 
-                      <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] tracking-[0.14em] text-zinc-400 uppercase">
-                        <span>TOUCHES [1–4] · 2 DOSSIERS · 4 PROJETS TESTABLES</span>
-                        <span className="text-red-500">GRAVITY: {gravityMode}</span>
+                      <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] tracking-[0.14em] pk-muted uppercase">
+                        <span>TOUCHES [1–4] · [T] THÈME · [G] GRAVITÉ</span>
+                        <span className="pk-accent">GRAVITY: {gravityMode}</span>
                       </div>
                     </div>
                   </div>
@@ -576,6 +609,7 @@ export default function App() {
                   <GraphicsFolderView
                     gravityMode={gravityMode}
                     onOpenMyHunter={() => setPane('my_hunter')}
+                    onOpenMyRadar={() => setPane('my_radar')}
                   />
                 </motion.div>
               )}
@@ -583,6 +617,12 @@ export default function App() {
               {pane === 'my_hunter' && (
                 <motion.div key="my_hunter" {...PANE_TRANSITION} className="ep-lab-surface p-4 sm:p-5">
                   <MyHunterLab onQuit={() => setPane('graphics')} />
+                </motion.div>
+              )}
+
+              {pane === 'my_radar' && (
+                <motion.div key="my_radar" {...PANE_TRANSITION} className="ep-lab-surface p-4 sm:p-5">
+                  <MyRadarLab onQuit={() => setPane('graphics')} />
                 </motion.div>
               )}
 
@@ -604,13 +644,13 @@ export default function App() {
 
               {pane === 'circle' && (
                 <motion.div key="circle" {...PANE_TRANSITION} className="ep-lab-surface p-4 sm:p-6">
-                  <CircleLab backend={backend} />
+                  <CircleLab backend={backend} accentRgb={activeTheme.accentRgb} />
                 </motion.div>
               )}
 
               {pane === 'mnist' && (
                 <motion.div key="mnist" {...PANE_TRANSITION} className="ep-lab-surface p-4 sm:p-6">
-                  <MnistLab />
+                  <MnistLab accentRgb={activeTheme.accentRgb} />
                 </motion.div>
               )}
 
@@ -631,7 +671,7 @@ export default function App() {
       </main>
 
       {/* BOTTOM NAVIGATION DECK */}
-      <footer className="ep-hud-bar relative z-20 border-t border-red-700/25 px-4 sm:px-8 py-2.5">
+      <footer className="ep-hud-bar relative z-20 border-t pk-border px-4 sm:px-8 py-2.5">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
           {/* Top-level Section Keys */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -649,32 +689,44 @@ export default function App() {
                   type="button"
                   onClick={() => setPane(btn.id)}
                   className={`ep-key px-2.5 py-1.5 text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase cursor-pointer ${
-                    info.section === btn.section ? 'ep-key-active' : 'text-zinc-300/80'
+                    info.section === btn.section ? 'ep-key-active pk-fg' : 'pk-muted'
                   }`}
                 >
-                  <span className="text-red-500 mr-1">[{btn.keyLabel}]</span>
+                  <span className="pk-accent mr-1">[{btn.keyLabel}]</span>
                   {btn.text}
                 </button>
               </GravityItem>
             ))}
           </div>
 
-          {/* Gravity Control & Mouse Telemetry */}
+          {/* Project_K Theme, Gravity Control & Mouse Telemetry */}
           <div className="flex flex-wrap items-center gap-2">
+            <GravityItem mode={gravityMode} radius={180}>
+              <button
+                type="button"
+                onClick={cycleTheme}
+                title={`Thème Project_K actif : ${activeTheme.name} (touche T)`}
+                className="ep-key px-2.5 py-1.5 text-[10px] sm:text-[11px] tracking-wider uppercase pk-fg cursor-pointer"
+              >
+                <span className="pk-muted mr-1">THEME:</span>
+                <span className="pk-accent font-semibold">{activeTheme.shortLabel}</span>
+              </button>
+            </GravityItem>
+
             <GravityItem mode={gravityMode} radius={180}>
               <button
                 type="button"
                 onClick={cycleGravity}
                 title="Mode du champ de gravité (touche G)"
                 className={`ep-key px-2.5 py-1.5 text-[10px] sm:text-[11px] tracking-wider uppercase cursor-pointer ${
-                  gravityMode !== 'OFF' ? 'ep-key-active' : 'text-zinc-300/60'
+                  gravityMode !== 'OFF' ? 'ep-key-active pk-fg' : 'pk-muted'
                 }`}
               >
                 GRAV: {gravityMode}
               </button>
             </GravityItem>
 
-            <div className="hidden md:flex items-center gap-2 border border-red-700/30 bg-black/70 px-2.5 py-1 text-[10px] tabular-nums text-red-500">
+            <div className="hidden md:flex items-center gap-2 pk-surface px-2.5 py-1 text-[10px] tabular-nums pk-accent">
               <span>X:{String(telemetry.x).padStart(4, '0')}</span>
               <span>Y:{String(telemetry.y).padStart(4, '0')}</span>
             </div>

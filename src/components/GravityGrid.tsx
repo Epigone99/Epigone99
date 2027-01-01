@@ -5,6 +5,7 @@ export type GravityMode = 'ATTRACT' | 'REPEL' | 'OFF';
 interface GravityGridProps {
   mode: GravityMode;
   strength?: number;
+  accentRgb?: [number, number, number];
   onMouseTelemetry?: (x: number, y: number, active: boolean) => void;
 }
 
@@ -15,14 +16,21 @@ interface Ripple {
   strength: number;
 }
 
-export function GravityGrid({ mode, strength = 1.15, onMouseTelemetry }: GravityGridProps) {
+export function GravityGrid({
+  mode,
+  strength = 1.15,
+  accentRgb = [244, 244, 245],
+  onMouseTelemetry,
+}: GravityGridProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const modeRef = useRef<GravityMode>(mode);
   const strengthRef = useRef<number>(strength);
+  const accentRgbRef = useRef<[number, number, number]>(accentRgb);
   const telemetryRef = useRef(onMouseTelemetry);
 
   modeRef.current = mode;
   strengthRef.current = strength;
+  accentRgbRef.current = accentRgb;
   telemetryRef.current = onMouseTelemetry;
 
   useEffect(() => {
@@ -183,21 +191,23 @@ export function GravityGrid({ mode, strength = 1.15, onMouseTelemetry }: Gravity
         curY[i] += (targetY - curY[i]) * lerpFactor;
       }
 
-      // Radial deep-red gravity aura under cursor (zero pink)
+      const [ar, ag, ab] = accentRgbRef.current;
+
+      // Radial wireframe gravity aura under cursor
       if (activeMode !== 'OFF' && mouse.active) {
         const grad = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, gravityRadius);
-        grad.addColorStop(0, 'rgba(190, 10, 10, 0.28)');
-        grad.addColorStop(0.45, 'rgba(145, 6, 6, 0.10)');
-        grad.addColorStop(1, 'rgba(145, 6, 6, 0)');
+        grad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0.14)`);
+        grad.addColorStop(0.45, `rgba(${ar}, ${ag}, ${ab}, 0.05)`);
+        grad.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, 0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(mouse.x, mouse.y, gravityRadius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Base architectural grid (deep crimson red, no pink tint)
+      // Base architectural wireframe grid (Project_K 1px precision lines)
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(180, 12, 12, 0.26)';
+      ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.10)`;
       ctx.beginPath();
       for (let r = 0; r < rows; r++) {
         const rowStart = r * cols;
@@ -215,7 +225,7 @@ export function GravityGrid({ mode, strength = 1.15, onMouseTelemetry }: Gravity
       ctx.stroke();
 
       // Subtle anchor dots at every 2nd grid intersection
-      ctx.fillStyle = 'rgba(200, 14, 14, 0.34)';
+      ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, 0.22)`;
       for (let r = 0; r < rows; r += 2) {
         for (let c = 0; c < cols; c += 2) {
           const i = r * cols + c;
@@ -223,7 +233,7 @@ export function GravityGrid({ mode, strength = 1.15, onMouseTelemetry }: Gravity
         }
       }
 
-      // Highlight bent segments & glowing intersection nodes in intense pure red
+      // Highlight bent segments & glowing intersection nodes in active Project_K accent
       if (activeMode !== 'OFF') {
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
@@ -235,10 +245,8 @@ export function GravityGrid({ mode, strength = 1.15, onMouseTelemetry }: Gravity
 
             const intensity = Math.min(disp / 26, 1);
 
-            ctx.strokeStyle = `rgba(${Math.round(185 + intensity * 55)}, ${Math.round(
-              10 + intensity * 16
-            )}, ${Math.round(10 + intensity * 10)}, ${0.32 + intensity * 0.64})`;
-            ctx.lineWidth = 1 + intensity * 0.95;
+            ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${0.18 + intensity * 0.62})`;
+            ctx.lineWidth = 1 + intensity * 0.8;
             ctx.beginPath();
             if (c + 1 < cols) {
               ctx.moveTo(curX[i], curY[i]);
@@ -251,24 +259,22 @@ export function GravityGrid({ mode, strength = 1.15, onMouseTelemetry }: Gravity
             ctx.stroke();
 
             if (intensity > 0.22) {
-              ctx.fillStyle = `rgba(245, ${Math.round(30 + intensity * 35)}, ${Math.round(
-                20 + intensity * 15
-              )}, ${intensity * 0.95})`;
+              ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${intensity * 0.9})`;
               ctx.fillRect(curX[i] - 1.5, curY[i] - 1.5, 3, 3);
             }
           }
         }
       }
 
-      // Crisp cursor gravity reticle in bold red
+      // Crisp cursor gravity reticle in active Project_K wireframe accent
       if (activeMode !== 'OFF' && mouse.active) {
-        ctx.strokeStyle = 'rgba(215, 16, 16, 0.58)';
+        ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.45)`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(mouse.x, mouse.y, 18, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(235, 32, 24, 0.78)';
+        ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.72)`;
         ctx.beginPath();
         ctx.moveTo(mouse.x - 26, mouse.y);
         ctx.lineTo(mouse.x - 20, mouse.y);

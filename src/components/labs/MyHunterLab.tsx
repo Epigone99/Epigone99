@@ -647,12 +647,12 @@ export function MyHunterLab({ onQuit }: MyHunterLabProps) {
   return (
     <div className="space-y-3">
       {/* Minimal external header so the real 1280x720 CSFML game shines untouched */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-700/25 pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b pk-border pb-2.5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-wider text-zinc-100 uppercase text-glow">
+          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-wider pk-fg uppercase text-glow">
             MY_HUNTER // CYBER HUNTER - 2077
           </h2>
-          <span className="border border-red-700/40 bg-red-700/10 px-2 py-0.5 text-[10px] text-zinc-300">
+          <span className="pk-chip px-2 py-0.5 text-[10px] pk-muted">
             RENDU FIDÈLE CSFML · [S / ESPACE] SANDEVISTAN · [M] MUET · [ESC] MENU
           </span>
         </div>
@@ -661,16 +661,16 @@ export function MyHunterLab({ onQuit }: MyHunterLabProps) {
           <button
             type="button"
             onClick={() => setMuted((m) => !m)}
-            className="ep-key flex items-center gap-1.5 px-2.5 py-1 text-xs uppercase tracking-wider text-zinc-300 cursor-pointer"
+            className="ep-key flex items-center gap-1.5 px-2.5 py-1 text-xs uppercase tracking-wider pk-fg cursor-pointer"
           >
-            {muted ? <VolumeX className="w-3.5 h-3.5 text-zinc-500" /> : <Volume2 className="w-3.5 h-3.5 text-red-500" />}
+            {muted ? <VolumeX className="w-3.5 h-3.5 pk-muted" /> : <Volume2 className="w-3.5 h-3.5 pk-accent" />}
             {muted ? 'Muet' : 'Audio'}
           </button>
           <button
             type="button"
             onClick={() => setShowCode((v) => !v)}
             className={`ep-key flex items-center gap-1.5 px-2.5 py-1 text-xs uppercase tracking-wider cursor-pointer ${
-              showCode ? 'ep-key-active' : 'text-zinc-300/80'
+              showCode ? 'ep-key-active pk-fg' : 'pk-muted'
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
@@ -680,17 +680,17 @@ export function MyHunterLab({ onQuit }: MyHunterLabProps) {
       </div>
 
       {showCode ? (
-        <div className="border border-red-700/30 bg-black/75 p-3 sm:p-4 overflow-x-auto">
-          <div className="mb-2 flex items-center justify-between text-[11px] text-red-500/85">
+        <div className="pk-surface-code p-3 sm:p-4 overflow-x-auto">
+          <div className="mb-2 flex items-center justify-between text-[11px] pk-accent">
             <span>my_hunter/src/drones.c & game.c</span>
-            <span>C99 · CSFML · 1280×720</span>
+            <span className="pk-muted">C99 · CSFML · 1280×720</span>
           </div>
-          <pre className="text-[11px] sm:text-xs leading-relaxed text-zinc-200/90 font-mono">
+          <pre className="text-[11px] sm:text-xs leading-relaxed pk-fg font-mono">
             <code>{C_SOURCES.myHunter}</code>
           </pre>
         </div>
       ) : (
-        <div className="relative w-full aspect-video max-h-[580px] mx-auto border border-red-700/45 bg-[#080616] overflow-hidden select-none shadow-[0_0_32px_rgba(0,0,0,0.85)]">
+        <div className="relative w-full aspect-video max-h-[580px] mx-auto border pk-border-strong bg-[#080616] overflow-hidden select-none shadow-[0_0_32px_rgba(0,0,0,0.85)]">
           <canvas
             ref={canvasRef}
             width={WIN_W}

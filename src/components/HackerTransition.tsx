@@ -59,7 +59,7 @@ function randomHex(len: number): string {
   return s;
 }
 
-/** Fast (~320ms) crimson hacker glitch + terminal mount sweep on every page change */
+/** Fast (~320ms) Project_K wireframe telemetry sweep on every page change */
 export function HackerTransitionOverlay({ paneKey, targetPath }: HackerTransitionOverlayProps) {
   const [active, setActive] = useState(false);
   const [lines, setLines] = useState<string[]>([]);
@@ -78,7 +78,7 @@ export function HackerTransitionOverlay({ paneKey, targetPath }: HackerTransitio
       tick++;
       const pct = Math.min(100, tick * 25);
       setLines([
-        `> SYS.SWITCH :: ${targetPath}`,
+        `❯ PK.SWITCH // ${targetPath}`,
         `> MEM_MAP 0x${randomHex(6)} -> 0x${randomHex(6)} [${pct}%]`,
         `> SIG_VERIFY :: ${randomHex(4)}:${randomHex(4)}:${randomHex(4)} [OK]`,
       ]);
@@ -107,9 +107,10 @@ export function HackerTransitionOverlay({ paneKey, targetPath }: HackerTransitio
           exit={{ opacity: 0 }}
           transition={{ duration: 0.1 }}
           aria-hidden="true"
-          className="fixed inset-0 z-50 pointer-events-none overflow-hidden bg-black/45"
+          className="fixed inset-0 z-50 pointer-events-none overflow-hidden"
+          style={{ backgroundColor: 'rgba(var(--pk-bg-rgb), 0.55)' }}
         >
-          {/* Sweeping crimson scan beam */}
+          {/* Sweeping Project_K wireframe scan beam */}
           <motion.div
             initial={{ top: '-12%' }}
             animate={{ top: '110%' }}
@@ -117,37 +118,50 @@ export function HackerTransitionOverlay({ paneKey, targetPath }: HackerTransitio
             className="absolute left-0 right-0 h-20"
             style={{
               background:
-                'linear-gradient(180deg, transparent 0%, rgba(204,14,14,0.28) 45%, rgba(235,28,20,0.85) 50%, rgba(204,14,14,0.28) 55%, transparent 100%)',
+                'linear-gradient(180deg, transparent 0%, rgba(var(--pk-accent-rgb), 0.14) 45%, rgba(var(--pk-accent-rgb), 0.55) 50%, rgba(var(--pk-accent-rgb), 0.14) 55%, transparent 100%)',
             }}
           />
 
-          {/* Glitch horizontal interference bars */}
+          {/* Glitch horizontal wireframe bars */}
           <motion.div
             initial={{ scaleX: 0.2, x: '-20%', opacity: 0.9 }}
             animate={{ scaleX: 1.2, x: '15%', opacity: 0 }}
             transition={{ duration: 0.26, ease: 'easeOut' }}
-            className="absolute top-[28%] left-0 right-0 h-[2px] bg-red-600/80 shadow-[0_0_12px_#dc1414]"
+            className="absolute top-[28%] left-0 right-0 h-[1px]"
+            style={{
+              backgroundColor: 'rgba(var(--pk-accent-rgb), 0.75)',
+              boxShadow: '0 0 10px rgba(var(--pk-accent-rgb), 0.55)',
+            }}
           />
           <motion.div
             initial={{ scaleX: 0.3, x: '25%', opacity: 0.85 }}
             animate={{ scaleX: 1.1, x: '-15%', opacity: 0 }}
             transition={{ duration: 0.28, ease: 'easeOut' }}
-            className="absolute top-[68%] left-0 right-0 h-[3px] bg-red-700/75 shadow-[0_0_14px_#c80e0e]"
+            className="absolute top-[68%] left-0 right-0 h-[2px]"
+            style={{
+              backgroundColor: 'rgba(var(--pk-accent-rgb), 0.55)',
+              boxShadow: '0 0 12px rgba(var(--pk-accent-rgb), 0.45)',
+            }}
           />
 
-          {/* Crisp hacker terminal readout box */}
+          {/* Crisp Project_K terminal readout box */}
           <div className="absolute inset-0 flex items-center justify-center px-4">
             <motion.div
               initial={{ opacity: 0.95, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 1.02 }}
               transition={{ duration: 0.14 }}
-              className="border border-red-600/80 bg-black/88 px-4 py-3 shadow-[0_0_30px_rgba(204,14,14,0.35)] max-w-md w-full font-mono text-[11px] sm:text-xs space-y-1"
+              className="border pk-border-strong px-4 py-3 max-w-md w-full font-mono text-[11px] sm:text-xs space-y-1"
+              style={{
+                backgroundColor: 'rgba(var(--pk-bg-rgb), 0.92)',
+                borderRadius: 'var(--pk-radius)',
+                boxShadow: '0 0 28px rgba(var(--pk-accent-rgb), 0.16)',
+              }}
             >
               {lines.map((line, idx) => (
                 <div
                   key={idx}
-                  className={idx === 0 ? 'text-zinc-100 font-semibold' : 'text-red-500/95'}
+                  className={idx === 0 ? 'pk-fg font-semibold' : 'pk-muted'}
                 >
                   {line}
                 </div>

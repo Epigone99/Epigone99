@@ -1,15 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --void: #040405;
-  --crimson: #c80e0e;
-  --crimson-hi: #e01b1b;
-  --crimson-bright: #ededf0;
-  --crimson-mid: #8f0a0a;
-  --crimson-dim: #4a0505;
+  /* Project_K — Monochrome / Wireframe default tokens */
+  --pk-bg: #09090c;
+  --pk-bg-rgb: 9, 9, 12;
+  --pk-bg-rgba: rgba(9, 9, 12, 0.94);
+  --pk-panel: #14151a;
+  --pk-panel-rgb: 20, 21, 26;
+  --pk-panel-rgba: rgba(20, 21, 26, 0.88);
+  --pk-fg: #f4f4f5;
+  --pk-muted: #a1a1aa;
+  --pk-accent: #f4f4f5;
+  --pk-accent-rgb: 244, 244, 245;
+  --pk-accent-secondary: #71717a;
+  --pk-accent-secondary-rgb: 113, 113, 122;
+  --pk-border: rgba(255, 255, 255, 0.18);
+  --pk-border-subtle: rgba(255, 255, 255, 0.08);
+  --pk-border-strong: rgba(244, 244, 245, 0.58);
+  --pk-danger: #ef4444;
+  --pk-radius: 2px;
+  --pk-on-accent: #09090c;
 
-  --glow-red: 0 0 1px rgba(220, 20, 20, 0.9), 0 0 14px rgba(185, 10, 10, 0.45);
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pk-glow: 0 0 1px rgba(var(--pk-accent-rgb), 0.55), 0 0 12px rgba(var(--pk-accent-rgb), 0.16);
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
 
@@ -23,70 +36,73 @@ body,
   margin: 0;
   width: 100%;
   min-height: 100dvh;
-  background-color: var(--void);
-  color: var(--crimson-bright);
+  background-color: var(--pk-bg);
+  color: var(--pk-fg);
   font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
-/* Subtle film noise + faint CRT scanlines across the whole viewport */
+/* Subtle industrial grain + fine scanline texture (Project_K clean wireframe feel) */
 .noise-overlay {
   background-image:
     repeating-linear-gradient(
       0deg,
-      rgba(0, 0, 0, 0.24) 0px,
-      rgba(0, 0, 0, 0.24) 1px,
+      rgba(0, 0, 0, 0.18) 0px,
+      rgba(0, 0, 0, 0.18) 1px,
       transparent 1px,
-      transparent 3px
+      transparent 4px
     ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .42 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.34;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.22;
 }
 
-/* Translucent HUD strip (top & bottom viewport edges) */
+/* Translucent HUD strip (Project_K top & bottom bar) */
 .ep-hud-bar {
-  background: linear-gradient(180deg, rgba(8, 4, 4, 0.86) 0%, rgba(4, 3, 4, 0.74) 100%);
-  backdrop-filter: blur(5px);
+  background: rgba(var(--pk-bg-rgb), 0.86);
+  backdrop-filter: blur(8px);
 }
 
-/* Direct-on-grid floating wireframe node (lets the bending grid stay visible underneath) */
+/* Direct-on-grid floating wireframe node (Project_K 1px crisp wireframe) */
 .ep-grid-node {
-  background: rgba(6, 3, 4, 0.62);
-  backdrop-filter: blur(2px);
-  border: 1px solid rgba(196, 14, 14, calc(0.42 + var(--grav-glow, 0) * 0.55));
+  background: rgba(var(--pk-panel-rgb), 0.72);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(var(--pk-accent-rgb), calc(0.18 + var(--grav-glow, 0) * 0.42));
+  border-radius: var(--pk-radius);
   box-shadow:
-    0 0 calc(14px + var(--grav-glow, 0) * 22px) rgba(185, 10, 10, calc(0.10 + var(--grav-glow, 0) * 0.28)),
-    inset 0 0 24px rgba(175, 10, 10, calc(0.04 + var(--grav-glow, 0) * 0.12));
+    0 0 calc(10px + var(--grav-glow, 0) * 18px) rgba(var(--pk-accent-rgb), calc(0.03 + var(--grav-glow, 0) * 0.14)),
+    inset 0 0 20px rgba(var(--pk-accent-rgb), calc(0.015 + var(--grav-glow, 0) * 0.06));
   transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
 }
 
 .ep-grid-node:hover {
-  background: rgba(24, 5, 6, 0.76);
-  border-color: rgba(220, 20, 20, 0.96);
+  background: rgba(var(--pk-panel-rgb), 0.90);
+  border-color: var(--pk-accent);
   box-shadow:
-    0 0 28px rgba(195, 12, 12, 0.34),
-    inset 0 0 28px rgba(180, 10, 10, 0.16);
+    0 0 22px rgba(var(--pk-accent-rgb), 0.16),
+    inset 0 0 24px rgba(var(--pk-accent-rgb), 0.06);
 }
 
 /* Floating lab panel over the open grid */
 .ep-lab-surface {
-  background: rgba(6, 3, 4, 0.78);
-  backdrop-filter: blur(3px);
-  border: 1px solid rgba(196, 14, 14, 0.45);
+  background: rgba(var(--pk-panel-rgb), 0.86);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pk-border);
+  border-radius: var(--pk-radius);
   box-shadow:
     0 18px 50px rgba(0, 0, 0, 0.72),
-    0 0 28px rgba(180, 10, 10, 0.12);
+    0 0 24px rgba(var(--pk-accent-rgb), 0.06);
 }
 
-/* Machined screw */
+/* Machined industrial corner marker (Project_K minimalist steel screw) */
 .ep-screw {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #34343a, #101014 70%);
-  border: 1px solid rgba(190, 14, 14, 0.35);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  background: radial-gradient(circle at 35% 35%, #3f3f46, #111114 70%);
+  border: 1px solid var(--pk-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   position: relative;
 }
 
@@ -96,40 +112,42 @@ body,
   left: 2px;
   right: 2px;
   top: 50%;
-  height: 1.5px;
+  height: 1px;
   background: rgba(0, 0, 0, 0.85);
   transform: translateY(-50%) rotate(-32deg);
 }
 
-/* Embossed Dymo label */
+/* Embossed industrial tag (Project_K badge) */
 .ep-dymo {
-  background: rgba(20, 5, 5, 0.88);
-  border: 1px solid rgba(196, 14, 14, 0.5);
-  color: rgba(228, 228, 231, 0.88);
+  background: rgba(var(--pk-panel-rgb), 0.92);
+  border: 1px solid var(--pk-border);
+  border-radius: var(--pk-radius);
+  color: var(--pk-fg);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 /* Tactile hardware key placed directly on the grid */
 .ep-key {
-  background: rgba(12, 7, 8, 0.78);
-  backdrop-filter: blur(3px);
-  border: 1px solid rgba(190, 14, 14, calc(0.38 + var(--grav-glow, 0) * 0.52));
+  background: rgba(var(--pk-panel-rgb), 0.78);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(var(--pk-accent-rgb), calc(0.18 + var(--grav-glow, 0) * 0.36));
+  border-radius: var(--pk-radius);
   box-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.92),
-    0 0 calc(8px + var(--grav-glow, 0) * 14px) rgba(185, 10, 10, calc(0.06 + var(--grav-glow, 0) * 0.24)),
+    0 2px 0 rgba(0, 0, 0, 0.85),
+    0 0 calc(6px + var(--grav-glow, 0) * 12px) rgba(var(--pk-accent-rgb), calc(0.02 + var(--grav-glow, 0) * 0.12)),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: transform 100ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease, color 150ms ease;
 }
 
 .ep-key:hover {
-  border-color: rgba(225, 20, 20, 0.92);
-  background: rgba(34, 6, 6, 0.86);
-  color: #f4f4f5;
+  border-color: var(--pk-accent);
+  background: rgba(var(--pk-accent-rgb), 0.12);
+  color: var(--pk-fg);
   box-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.92),
-    0 0 16px rgba(195, 12, 12, 0.34),
-    inset 0 1px 0 rgba(220, 38, 38, 0.22);
+    0 2px 0 rgba(0, 0, 0, 0.85),
+    0 0 14px rgba(var(--pk-accent-rgb), 0.18),
+    inset 0 1px 0 rgba(var(--pk-accent-rgb), 0.16);
 }
 
 .ep-key:active {
@@ -137,68 +155,174 @@ body,
 }
 
 .ep-key-active {
-  background: rgba(185, 12, 12, 0.3);
-  border-color: var(--crimson-hi);
-  color: #fafafa;
+  background: rgba(var(--pk-accent-rgb), 0.16);
+  border-color: var(--pk-accent);
+  color: var(--pk-fg);
   box-shadow:
-    0 2px 0 rgba(0, 0, 0, 0.92),
-    0 0 18px rgba(200, 12, 12, 0.44),
-    inset 0 1px 0 rgba(239, 68, 68, 0.28);
+    0 2px 0 rgba(0, 0, 0, 0.85),
+    0 0 16px rgba(var(--pk-accent-rgb), 0.22),
+    inset 0 1px 0 rgba(var(--pk-accent-rgb), 0.22);
+}
+
+/* Semantic Project_K theme helpers */
+.pk-accent {
+  color: var(--pk-accent);
+}
+
+.pk-accent-secondary {
+  color: var(--pk-accent-secondary);
+}
+
+.pk-muted {
+  color: var(--pk-muted);
+}
+
+.pk-fg {
+  color: var(--pk-fg);
+}
+
+.pk-border {
+  border-color: var(--pk-border);
+}
+
+.pk-border-subtle {
+  border-color: var(--pk-border-subtle);
+}
+
+.pk-border-strong {
+  border-color: var(--pk-border-strong);
+}
+
+.pk-border-accent {
+  border-color: var(--pk-accent);
+}
+
+.pk-surface {
+  background-color: rgba(var(--pk-bg-rgb), 0.62);
+  border: 1px solid var(--pk-border-subtle);
+  border-radius: var(--pk-radius);
+}
+
+.pk-surface-code {
+  background-color: rgba(var(--pk-bg-rgb), 0.84);
+  border: 1px solid var(--pk-border);
+  border-radius: var(--pk-radius);
+}
+
+.pk-badge {
+  border: 1px solid var(--pk-border-strong);
+  background-color: rgba(var(--pk-accent-rgb), 0.08);
+  border-radius: var(--pk-radius);
+  color: var(--pk-accent);
+}
+
+.pk-chip {
+  border: 1px solid var(--pk-border);
+  background-color: rgba(var(--pk-accent-rgb), 0.05);
+  border-radius: var(--pk-radius);
+  color: var(--pk-fg);
+}
+
+.pk-callout {
+  border-left: 2px solid var(--pk-accent);
+  background-color: rgba(var(--pk-panel-rgb), 0.65);
+}
+
+.pk-corner {
+  border-color: var(--pk-accent);
+  opacity: 0.72;
+}
+
+.pk-input {
+  background-color: rgba(var(--pk-bg-rgb), 0.78);
+  border: 1px solid var(--pk-border);
+  border-radius: var(--pk-radius);
+  color: var(--pk-fg);
+}
+
+.pk-input:focus {
+  border-color: var(--pk-accent);
+  outline: none;
+}
+
+.pk-btn-solid {
+  background-color: var(--pk-accent);
+  color: var(--pk-on-accent);
+  border: 1px solid var(--pk-accent);
+  border-radius: var(--pk-radius);
+}
+
+.pk-led-on {
+  background-color: var(--pk-accent);
+  box-shadow: 0 0 8px rgba(var(--pk-accent-rgb), 0.75);
+}
+
+.pk-led-off {
+  background-color: rgba(var(--pk-panel-rgb), 0.9);
+  border: 1px solid var(--pk-border);
+}
+
+.pk-hover-accent:hover {
+  color: var(--pk-accent);
+}
+
+.group:hover .pk-group-hover-accent {
+  color: var(--pk-accent);
 }
 
 /* Text glow utility */
 .text-glow {
-  text-shadow: var(--glow-red);
+  text-shadow: var(--pk-glow);
 }
 
 .font-display {
   font-family: var(--font-display);
 }
 
-/* Custom sleek deep-red/black scrollbar */
+/* Custom sleek Project_K scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(8, 4, 4, 0.6);
+  background: rgba(var(--pk-bg-rgb), 0.75);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(190, 14, 14, 0.5);
-  border-radius: 2px;
+  background: rgba(var(--pk-accent-rgb), 0.32);
+  border-radius: var(--pk-radius);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(220, 20, 20, 0.85);
+  background: rgba(var(--pk-accent-rgb), 0.65);
 }
 
 /* Custom range slider */
 input[type="range"].ep-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  background: rgba(185, 14, 14, 0.3);
-  border-radius: 2px;
+  height: 3px;
+  background: rgba(var(--pk-accent-rgb), 0.22);
+  border-radius: var(--pk-radius);
   outline: none;
 }
 
 input[type="range"].ep-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 13px;
-  height: 13px;
-  border-radius: 2px;
-  background: var(--crimson-hi);
-  border: 1px solid #f4f4f5;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--pk-radius);
+  background: var(--pk-accent);
+  border: 1px solid var(--pk-bg);
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(210, 14, 14, 0.8);
+  box-shadow: 0 0 8px rgba(var(--pk-accent-rgb), 0.6);
 }
 
 input[type="range"].ep-slider::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
-  border-radius: 2px;
-  background: var(--crimson-hi);
-  border: 1px solid #f4f4f5;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--pk-radius);
+  background: var(--pk-accent);
+  border: 1px solid var(--pk-bg);
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(210, 14, 14, 0.8);
+  box-shadow: 0 0 8px rgba(var(--pk-accent-rgb), 0.6);
 }

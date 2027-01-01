@@ -4,7 +4,7 @@ export const PORTFOLIO_CONFIG = {
   motto: 'Each project is a little step forward to the ILLUMINATION.',
   role: 'Étudiant à Epitech',
   introShort:
-    "Étudiant en informatique à Epitech. En parallèle de mes projets de base du cursus (C, programmation système, projets graphiques CSFML et algorithmique), je développe un projet perso — Ia_Beginner — pour apprendre le Machine Learning from scratch.",
+    "Étudiant à Epitech (PGE 1). Développement C sous Linux, projets graphiques CSFML et réseaux de neurones en C.",
   status: 'ÉTUDIANT EPITECH · DISPONIBLE',
   location: 'FRANCE',
   email: 'contact@epigone.dev',
@@ -15,12 +15,12 @@ export const PORTFOLIO_CONFIG = {
 
 export const EPITECH_HIGHLIGHTS = [
   {
-    title: 'Projets de base & Graphiques Epitech',
-    desc: 'Développement en C sous Linux, jeux 2D en CSFML (Cyber Hunter / my_hunter), gestion mémoire, parsing CLI et norme Epitech.',
+    title: 'Projets C & CSFML',
+    desc: 'My_Hunter, My_Radar, gestion mémoire, parsing et programmation système sous Linux.',
   },
   {
-    title: 'Projet perso : Ia_Beginner',
-    desc: "Auto-formation au Machine Learning en codant mes propres réseaux de neurones de zéro en C (XOR, CIRCLE, M-MNIST) pour comprendre les maths derrière l'IA.",
+    title: 'Ia_Beginner',
+    desc: 'Réseaux de neurones codés en C sans librairie externe (XOR, Circle, M-MNIST).',
   },
 ];
 
@@ -30,8 +30,8 @@ export const STACK_GROUPS = [
     items: ['C (C99/C11)', 'CSFML (Graphique 2D)', 'Makefile', 'Linux / Shell', 'Algorithmique'],
   },
   {
-    category: 'PROJET PERSO · IA_BEGINNER',
-    items: ['Réseaux de neurones (from scratch)', 'Rétropropagation', 'Calcul matriciel', 'Initialisation Xavier'],
+    category: 'IA_BEGINNER',
+    items: ['Réseaux de neurones en C', 'Rétropropagation', 'Calcul matriciel', 'Initialisation Xavier'],
   },
   {
     category: 'WEB & INTERFACES',
@@ -46,7 +46,7 @@ export const STACK_GROUPS = [
 export const C_SOURCES = {
   xor: `/*
 ** EPITECH PROJECT, 2026 — Ia_Beginner/XOR/nn.c
-** Réseau de neurones 2 -> hidden_size -> 1 from scratch
+** Réseau de neurones 2 -> hidden_size -> 1 en C
 */
 
 float sigmoid(float x)
@@ -181,4 +181,41 @@ static void update_one_drone(game_t *game, drone_t *drone, float delta_time)
 
 // Sandevistan (slow-motion 0.35x dans game.c)
 world_dt = game->sandy_active ? (dt * 0.35f) : dt;`,
+
+  myRadar: `/*
+** EPITECH PROJECT, 2027 — my_radar (src/grid_collide.c & src/sim_update.c)
+** Simulation de trafic aérien 2D en C / CSFML : grille spatiale O(N) 60×34
+*/
+
+static void insert_into_grid(sim_t *sim, int idx, float x, float y)
+{
+    int cx = clamp_cell((int)x >> CELL_SHIFT, GRID_W);
+    int cy = clamp_cell((int)y >> CELL_SHIFT, GRID_H);
+    int cell = cy * GRID_W + cx;
+
+    sim->grid.next[idx] = sim->grid.head[cell];
+    sim->grid.head[cell] = idx;
+}
+
+static void check_pair(aircraft_t *a, aircraft_t *b)
+{
+    if (fabsf(a->x - b->x) < HITBOX_SIZE
+        && fabsf(a->y - b->y) < HITBOX_SIZE) {
+        a->hit = 1;
+        b->hit = 1;
+    }
+}
+
+static void collide_cell(sim_t *sim, int cx, int cy)
+{
+    int head = sim->grid.head[cy * GRID_W + cx];
+
+    if (head == -1)
+        return;
+    collide_same_cell(sim, head);
+    collide_neighbor(sim, head, cx + 1, cy);
+    collide_neighbor(sim, head, cx - 1, cy + 1);
+    collide_neighbor(sim, head, cx, cy + 1);
+    collide_neighbor(sim, head, cx + 1, cy + 1);
+}`,
 };

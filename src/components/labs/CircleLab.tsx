@@ -10,9 +10,10 @@ import { C_SOURCES } from '../../data/config';
 
 interface CircleLabProps {
   backend: EngineBackend;
+  accentRgb?: [number, number, number];
 }
 
-export function CircleLab({ backend }: CircleLabProps) {
+export function CircleLab({ backend, accentRgb = [244, 244, 245] }: CircleLabProps) {
   const netRef = useRef<NeuralNetEngine | null>(null);
   if (!netRef.current) {
     netRef.current = new NeuralNetEngine(1, 16);
@@ -69,16 +70,18 @@ export function CircleLab({ backend }: CircleLabProps) {
 
     ctx.clearRect(0, 0, size, size);
 
+    const [ar, ag, ab] = accentRgb;
+
     for (let gy = 0; gy < cells; gy++) {
       const ny = 1.0 - ((gy + 0.5) / cells) * 2.0;
       for (let gx = 0; gx < cells; gx++) {
         const nx = -1.0 + ((gx + 0.5) / cells) * 2.0;
         const p = net.forward(nx, ny);
-        const alpha = Math.pow(p, 1.45) * 0.88;
+        const alpha = Math.pow(p, 1.45) * 0.78;
         ctx.fillStyle =
           p > 0.5
-            ? `rgba(195, 12, 12, ${Math.max(0.18, alpha)})`
-            : `rgba(18, 10, 12, ${0.45 + (1 - p) * 0.45})`;
+            ? `rgba(${ar}, ${ag}, ${ab}, ${Math.max(0.16, alpha)})`
+            : `rgba(14, 15, 20, ${0.55 + (1 - p) * 0.40})`;
         ctx.fillRect(gx * cellSize, gy * cellSize, cellSize + 0.5, cellSize + 0.5);
       }
     }
@@ -94,7 +97,7 @@ export function CircleLab({ backend }: CircleLabProps) {
     ctx.stroke();
 
     // True reference circle r = 0.7
-    ctx.strokeStyle = 'rgba(244, 244, 245, 0.75)';
+    ctx.strokeStyle = 'rgba(244, 244, 245, 0.85)';
     ctx.setLineDash([4, 4]);
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -110,7 +113,7 @@ export function CircleLab({ backend }: CircleLabProps) {
     ctx.beginPath();
     ctx.arc(probeX, probeY, 6, 0, Math.PI * 2);
     ctx.stroke();
-  }, [probe.x, probe.y]);
+  }, [probe.x, probe.y, accentRgb]);
 
   useEffect(() => {
     evaluateAccuracy();
@@ -192,23 +195,21 @@ export function CircleLab({ backend }: CircleLabProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-red-700/25 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b pk-border pb-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] tracking-[0.2em] text-red-500 uppercase">
+            <span className="text-[10px] tracking-[0.2em] pk-muted uppercase">
               PROJET PERSO IA_BEGINNER // 02
             </span>
-            <span className="border border-red-700/40 bg-red-700/10 px-1.5 py-0.5 text-[10px] text-red-500">
+            <span className="pk-badge px-1.5 py-0.5 text-[10px]">
               {backend}
             </span>
           </div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wider text-zinc-100 uppercase text-glow">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wider pk-fg uppercase text-glow">
             CIRCLE // RECONNAISSANCE DE FORME 2D
           </h2>
-          <p className="text-xs text-zinc-300/80 max-w-2xl">
-            L&apos;IA doit deviner si un point est <strong className="text-zinc-100">dans le cercle</strong> (en pointillé) ou{' '}
-            <strong className="text-zinc-100">dehors</strong>. Clique sur{' '}
-            <strong className="text-red-500">Entraîner l&apos;IA</strong> pour voir la zone rouge se former, puis déplace ta souris sur le carré !
+          <p className="text-xs pk-muted max-w-2xl">
+            Classification de points 2D par rapport au cercle <strong className="pk-fg">x² + y² &lt; 0.7²</strong>.
           </p>
         </div>
 
@@ -216,16 +217,16 @@ export function CircleLab({ backend }: CircleLabProps) {
           <button
             type="button"
             onClick={() => setViewMode((m) => (m === 'HEATMAP' ? 'ASCII' : 'HEATMAP'))}
-            className="ep-key flex items-center gap-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider text-zinc-300/85 cursor-pointer"
+            className="ep-key flex items-center gap-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider pk-fg cursor-pointer"
           >
-            <Terminal className="w-3.5 h-3.5 text-red-500" />
+            <Terminal className="w-3.5 h-3.5 pk-accent" />
             {viewMode === 'HEATMAP' ? 'Vue Terminal (#)' : 'Vue Visuelle'}
           </button>
           <button
             type="button"
             onClick={() => setShowOptions((v) => !v)}
             className={`ep-key flex items-center gap-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider cursor-pointer ${
-              showOptions ? 'ep-key-active' : 'text-zinc-300/80'
+              showOptions ? 'ep-key-active pk-fg' : 'pk-muted'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -235,7 +236,7 @@ export function CircleLab({ backend }: CircleLabProps) {
             type="button"
             onClick={() => setShowCode((v) => !v)}
             className={`ep-key flex items-center gap-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider cursor-pointer ${
-              showCode ? 'ep-key-active' : 'text-zinc-300/80'
+              showCode ? 'ep-key-active pk-fg' : 'pk-muted'
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
@@ -245,23 +246,23 @@ export function CircleLab({ backend }: CircleLabProps) {
       </div>
 
       {showCode ? (
-        <div className="border border-red-700/30 bg-black/75 p-3 sm:p-4 overflow-x-auto">
-          <div className="mb-2 flex items-center justify-between text-[11px] text-red-500/85">
+        <div className="pk-surface-code p-3 sm:p-4 overflow-x-auto">
+          <div className="mb-2 flex items-center justify-between text-[11px] pk-accent">
             <span>Ia_Beginner/CIRCLE/main.c + training.c</span>
-            <span>200 POINTS TRAIN · 100 POINTS TEST</span>
+            <span className="pk-muted">200 POINTS TRAIN · 100 POINTS TEST</span>
           </div>
-          <pre className="text-[11px] sm:text-xs leading-relaxed text-zinc-200/90 font-mono">
+          <pre className="text-[11px] sm:text-xs leading-relaxed pk-fg font-mono">
             <code>{C_SOURCES.circle}</code>
           </pre>
         </div>
       ) : (
         <div className="space-y-4">
           {showOptions && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-red-700/25 bg-black/55 p-3">
-              <label className="space-y-1 text-[11px] text-zinc-300/80">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pk-surface p-3">
+              <label className="space-y-1 text-[11px] pk-muted">
                 <div className="flex justify-between">
                   <span>Neurones cachés</span>
-                  <span className="text-red-500 font-semibold">{hiddenSize}</span>
+                  <span className="pk-accent font-semibold">{hiddenSize}</span>
                 </div>
                 <input
                   type="range"
@@ -277,10 +278,10 @@ export function CircleLab({ backend }: CircleLabProps) {
                   className="ep-slider w-full"
                 />
               </label>
-              <label className="space-y-1 text-[11px] text-zinc-300/80">
+              <label className="space-y-1 text-[11px] pk-muted">
                 <div className="flex justify-between">
                   <span>Vitesse d&apos;apprentissage (lr)</span>
-                  <span className="text-red-500 font-semibold">{lr.toFixed(2)}</span>
+                  <span className="pk-accent font-semibold">{lr.toFixed(2)}</span>
                 </div>
                 <input
                   type="range"
@@ -297,10 +298,10 @@ export function CircleLab({ backend }: CircleLabProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             {/* Left: Interactive visual map */}
-            <div className="lg:col-span-6 flex flex-col items-center border border-red-700/25 bg-black/55 p-3.5">
-              <div className="w-full flex items-center justify-between text-[11px] text-red-500 mb-2">
+            <div className="lg:col-span-6 flex flex-col items-center pk-surface p-3.5">
+              <div className="w-full flex items-center justify-between text-[11px] pk-accent mb-2">
                 <span>{viewMode === 'HEATMAP' ? 'SURVOLE LE CARRÉ POUR TESTER' : 'RENDU TERMINAL C (# / .)'}</span>
-                <span className="text-zinc-100 font-semibold">Précision : {accuracy}%</span>
+                <span className="pk-fg font-semibold">Précision : {accuracy}%</span>
               </div>
 
               {viewMode === 'HEATMAP' ? (
@@ -310,22 +311,22 @@ export function CircleLab({ backend }: CircleLabProps) {
                   height={252}
                   onPointerMove={handleCanvasPointer}
                   onPointerDown={handleCanvasPointer}
-                  className="w-[252px] h-[252px] border border-red-700/50 cursor-crosshair bg-black"
+                  className="w-[252px] h-[252px] border pk-border-strong cursor-crosshair bg-[#09090c]"
                 />
               ) : (
-                <pre className="w-[252px] h-[252px] overflow-hidden border border-red-700/50 bg-black p-2 text-[9px] leading-[1.15] text-red-500 font-mono flex items-center justify-center select-text">
+                <pre className="w-[252px] h-[252px] overflow-hidden border pk-border-strong bg-[#09090c] p-2 text-[9px] leading-[1.15] pk-accent font-mono flex items-center justify-center select-text">
                   {asciiMap}
                 </pre>
               )}
 
-              <div className="mt-2 text-[10px] text-zinc-400 text-center">
-                Zone rouge = ce que l&apos;IA pense être dans le cercle · Pointillé blanc = vrai cercle
+              <div className="mt-2 text-[10px] pk-muted text-center">
+                Zone active = ce que l&apos;IA pense être dans le cercle · Pointillé = vrai cercle
               </div>
             </div>
 
             {/* Right: Simple controls + clear hover verdict */}
             <div className="lg:col-span-6 space-y-3">
-              <div className="border border-red-700/25 bg-black/55 p-4 space-y-3">
+              <div className="pk-surface p-4 space-y-3">
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     type="button"
@@ -338,7 +339,7 @@ export function CircleLab({ backend }: CircleLabProps) {
                   <button
                     type="button"
                     onClick={() => resetNet()}
-                    className="ep-key flex items-center gap-1.5 px-3 py-2 text-xs uppercase tracking-wider text-zinc-300/85 cursor-pointer"
+                    className="ep-key flex items-center gap-1.5 px-3 py-2 text-xs uppercase tracking-wider pk-muted cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Réinitialiser
@@ -348,34 +349,34 @@ export function CircleLab({ backend }: CircleLabProps) {
                 {/* Progress bar */}
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-zinc-400">Précision sur 100 points test</span>
-                    <strong className="text-zinc-100">{accuracy}%</strong>
+                    <span className="pk-muted">Précision sur 100 points test</span>
+                    <strong className="pk-fg">{accuracy}%</strong>
                   </div>
-                  <div className="h-2 w-full bg-black border border-red-700/30 overflow-hidden">
+                  <div className="h-2 w-full bg-[#09090c] border pk-border overflow-hidden">
                     <div
-                      className="h-full bg-red-600 transition-all duration-150"
-                      style={{ width: `${accuracy}%` }}
+                      className="h-full transition-all duration-150"
+                      style={{ width: `${accuracy}%`, backgroundColor: 'var(--pk-accent)' }}
                     />
                   </div>
                 </div>
               </div>
 
               {/* Simple human-readable hover verdict */}
-              <div className="border border-red-700/25 bg-black/55 p-4 space-y-2">
-                <div className="text-[11px] uppercase tracking-wider text-red-500">
+              <div className="pk-surface p-4 space-y-2">
+                <div className="text-[11px] uppercase tracking-wider pk-accent">
                   PRÉDICTION AU POINT SURVOLÉ
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-2xl font-bold tracking-wider text-zinc-100">
+                  <span className="font-display text-2xl font-bold tracking-wider pk-fg">
                     {predInside ? 'DANS LE CERCLE' : 'HORS DU CERCLE'}
                   </span>
-                  <span className="text-sm font-semibold text-red-500">{confidence}% sûr</span>
+                  <span className="text-sm font-semibold pk-accent">{confidence}% sûr</span>
                 </div>
-                <div className="flex items-center justify-between text-xs border-t border-red-700/20 pt-2">
-                  <span className="text-zinc-400">
+                <div className="flex items-center justify-between text-xs border-t pk-border-subtle pt-2">
+                  <span className="pk-muted">
                     Position : ({probe.x.toFixed(2)}, {probe.y.toFixed(2)})
                   </span>
-                  <span className={probeCorrect ? 'text-emerald-400 font-semibold' : 'text-red-500 font-semibold'}>
+                  <span className={probeCorrect ? 'text-emerald-400 font-semibold' : 'text-red-400 font-semibold'}>
                     {probeCorrect ? '✓ Bonne réponse' : '✗ Erreur'}
                   </span>
                 </div>

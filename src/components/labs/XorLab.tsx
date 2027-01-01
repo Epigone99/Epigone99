@@ -101,23 +101,21 @@ export function XorLab({ backend }: XorLabProps) {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-red-700/25 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b pk-border pb-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] tracking-[0.2em] text-red-500 uppercase">
+            <span className="text-[10px] tracking-[0.2em] pk-muted uppercase">
               PROJET PERSO IA_BEGINNER // 01
             </span>
-            <span className="border border-red-700/40 bg-red-700/10 px-1.5 py-0.5 text-[10px] text-red-500">
+            <span className="pk-badge px-1.5 py-0.5 text-[10px]">
               {backend}
             </span>
           </div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wider text-zinc-100 uppercase text-glow">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-wider pk-fg uppercase text-glow">
             XOR // MINI RÉSEAU DE NEURONES
           </h2>
-          <p className="text-xs text-zinc-300/80 max-w-2xl">
-            Ce réseau en C apprend la règle <strong className="text-zinc-100">XOR</strong> (la sortie vaut{' '}
-            <strong className="text-zinc-100">1</strong> si A et B sont différents, sinon <strong className="text-zinc-100">0</strong>).
-            Clique sur <strong className="text-red-500">Entraîner l&apos;IA</strong> puis teste les interrupteurs A et B !
+          <p className="text-xs pk-muted max-w-2xl">
+            Réseau 2 → 16 → 1 en C apprenant la porte logique <strong className="pk-fg">XOR</strong>.
           </p>
         </div>
 
@@ -126,7 +124,7 @@ export function XorLab({ backend }: XorLabProps) {
             type="button"
             onClick={() => setShowOptions((v) => !v)}
             className={`ep-key flex items-center gap-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider cursor-pointer ${
-              showOptions ? 'ep-key-active' : 'text-zinc-300/80'
+              showOptions ? 'ep-key-active pk-fg' : 'pk-muted'
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -136,7 +134,7 @@ export function XorLab({ backend }: XorLabProps) {
             type="button"
             onClick={() => setShowCode((v) => !v)}
             className={`ep-key flex items-center gap-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider cursor-pointer ${
-              showCode ? 'ep-key-active' : 'text-zinc-300/80'
+              showCode ? 'ep-key-active pk-fg' : 'pk-muted'
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
@@ -146,19 +144,19 @@ export function XorLab({ backend }: XorLabProps) {
       </div>
 
       {showCode ? (
-        <div className="border border-red-700/30 bg-black/75 p-3 sm:p-4 overflow-x-auto">
-          <div className="mb-2 flex items-center justify-between text-[11px] text-red-500/85">
+        <div className="pk-surface-code p-3 sm:p-4 overflow-x-auto">
+          <div className="mb-2 flex items-center justify-between text-[11px] pk-accent">
             <span>Ia_Beginner/XOR/nn.c</span>
-            <span>XAVIER · SIGMOID · BACKPROP</span>
+            <span className="pk-muted">XAVIER · SIGMOID · BACKPROP</span>
           </div>
-          <pre className="text-[11px] sm:text-xs leading-relaxed text-zinc-200/90 font-mono">
+          <pre className="text-[11px] sm:text-xs leading-relaxed pk-fg font-mono">
             <code>{C_SOURCES.xor}</code>
           </pre>
         </div>
       ) : (
         <div className="space-y-4">
           {/* Primary action row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border border-red-700/25 bg-black/50 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 pk-surface p-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
@@ -171,7 +169,7 @@ export function XorLab({ backend }: XorLabProps) {
               <button
                 type="button"
                 onClick={() => resetNet()}
-                className="ep-key flex items-center gap-1.5 px-3 py-2 text-xs uppercase tracking-wider text-zinc-300/85 cursor-pointer"
+                className="ep-key flex items-center gap-1.5 px-3 py-2 text-xs uppercase tracking-wider pk-muted cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Réinitialiser
@@ -179,14 +177,14 @@ export function XorLab({ backend }: XorLabProps) {
             </div>
 
             <div className="flex items-center gap-4 text-xs">
-              <span className="text-zinc-400">
-                Cycles : <strong className="text-zinc-100">{epoch.toLocaleString('fr-FR')}</strong>
+              <span className="pk-muted">
+                Cycles : <strong className="pk-fg">{epoch.toLocaleString('fr-FR')}</strong>
               </span>
               <span
                 className={`border px-2 py-0.5 text-[11px] font-semibold ${
                   correctCount === 4 && epoch > 0
                     ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                    : 'border-red-700/40 bg-red-700/10 text-red-500'
+                    : 'pk-badge'
                 }`}
               >
                 {epoch === 0
@@ -200,11 +198,11 @@ export function XorLab({ backend }: XorLabProps) {
 
           {/* Optional advanced sliders */}
           {showOptions && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-red-700/25 bg-black/55 p-3">
-              <label className="space-y-1 text-[11px] text-zinc-300/80">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pk-surface p-3">
+              <label className="space-y-1 text-[11px] pk-muted">
                 <div className="flex justify-between">
                   <span>Neurones cachés (hidden_size)</span>
-                  <span className="text-red-500 font-semibold">{hiddenSize}</span>
+                  <span className="pk-accent font-semibold">{hiddenSize}</span>
                 </div>
                 <input
                   type="range"
@@ -221,10 +219,10 @@ export function XorLab({ backend }: XorLabProps) {
                 />
               </label>
 
-              <label className="space-y-1 text-[11px] text-zinc-300/80">
+              <label className="space-y-1 text-[11px] pk-muted">
                 <div className="flex justify-between">
                   <span>Vitesse d&apos;apprentissage (lr)</span>
-                  <span className="text-red-500 font-semibold">{lr.toFixed(2)}</span>
+                  <span className="pk-accent font-semibold">{lr.toFixed(2)}</span>
                 </div>
                 <input
                   type="range"
@@ -241,8 +239,8 @@ export function XorLab({ backend }: XorLabProps) {
 
           {/* Simple interactive gate */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-7 border border-red-700/30 bg-black/55 p-4 flex flex-col justify-between gap-4">
-              <div className="text-[11px] uppercase tracking-wider text-red-500">
+            <div className="lg:col-span-7 pk-surface p-4 flex flex-col justify-between gap-4">
+              <div className="text-[11px] uppercase tracking-wider pk-accent">
                 TEST EN DIRECT — CLIQUE SUR A OU B
               </div>
 
@@ -251,56 +249,57 @@ export function XorLab({ backend }: XorLabProps) {
                   type="button"
                   onClick={() => setInputA((v) => (v ? 0 : 1))}
                   className={`ep-key w-20 h-20 flex flex-col items-center justify-center cursor-pointer ${
-                    inputA === 1 ? 'ep-key-active' : 'text-zinc-300'
+                    inputA === 1 ? 'ep-key-active pk-fg' : 'pk-muted'
                   }`}
                 >
-                  <span className="text-[10px] text-zinc-400">ENTRÉE A</span>
+                  <span className="text-[10px] pk-muted">ENTRÉE A</span>
                   <span className="font-display text-4xl font-bold leading-none mt-0.5">{inputA}</span>
                 </button>
 
-                <span className="font-display text-2xl font-bold text-red-500 tracking-widest">XOR</span>
+                <span className="font-display text-2xl font-bold pk-accent tracking-widest">XOR</span>
 
                 <button
                   type="button"
                   onClick={() => setInputB((v) => (v ? 0 : 1))}
                   className={`ep-key w-20 h-20 flex flex-col items-center justify-center cursor-pointer ${
-                    inputB === 1 ? 'ep-key-active' : 'text-zinc-300'
+                    inputB === 1 ? 'ep-key-active pk-fg' : 'pk-muted'
                   }`}
                 >
-                  <span className="text-[10px] text-zinc-400">ENTRÉE B</span>
+                  <span className="text-[10px] pk-muted">ENTRÉE B</span>
                   <span className="font-display text-4xl font-bold leading-none mt-0.5">{inputB}</span>
                 </button>
 
-                <span className="font-display text-2xl font-bold text-zinc-400">=</span>
+                <span className="font-display text-2xl font-bold pk-muted">=</span>
 
                 <div
                   className={`w-24 h-20 border flex flex-col items-center justify-center ${
                     activeOk
-                      ? 'border-emerald-500/60 bg-emerald-500/10'
-                      : 'border-red-600/70 bg-red-700/15'
+                      ? 'border-emerald-500/50 bg-emerald-500/10'
+                      : 'border-red-500/60 bg-red-500/10'
                   }`}
+                  style={{ borderRadius: 'var(--pk-radius)' }}
                 >
-                  <span className="text-[10px] text-zinc-400">RÉPONSE IA</span>
-                  <span className="font-display text-4xl font-bold text-zinc-100 leading-none mt-0.5">
+                  <span className="text-[10px] pk-muted">RÉPONSE IA</span>
+                  <span className="font-display text-4xl font-bold pk-fg leading-none mt-0.5">
                     {activeOut}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-red-700/20 pt-2.5 text-xs">
-                <span className="text-zinc-300">
-                  Confiance : <strong className="text-zinc-100">{confidence}%</strong>{' '}
-                  <span className="text-zinc-500">(brut : {activePred.toFixed(3)})</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t pk-border-subtle pt-2.5 text-xs">
+                <span className="pk-muted">
+                  Confiance : <strong className="pk-fg">{confidence}%</strong>{' '}
+                  <span className="pk-accent-secondary">(brut : {activePred.toFixed(3)})</span>
                 </span>
-                <span className={activeOk ? 'text-emerald-400 font-semibold' : 'text-red-500 font-semibold'}>
+                <span className={activeOk ? 'text-emerald-400 font-semibold' : 'text-red-400 font-semibold'}>
                   {activeOk ? `✓ Correct (attendu : ${activeTarget})` : `✗ Erreur (attendu : ${activeTarget})`}
                 </span>
               </div>
             </div>
 
             {/* Clean 4-case summary */}
-            <div className="lg:col-span-5 border border-red-700/25 bg-black/55 p-4 space-y-2.5">
-              <div className="text-[11px] uppercase tracking-wider text-red-500">
+            <div className="lg:col-span-5 pk-surface p-4 space-y-2.5">
+              <div className="text-[11px] uppercase tracking-wider pk-accent">
                 LES 4 COMBINAISONS
               </div>
               <div className="space-y-1.5">
@@ -316,16 +315,16 @@ export function XorLab({ backend }: XorLabProps) {
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 border text-xs transition-colors cursor-pointer ${
                         selected
-                          ? 'border-red-600 bg-red-700/18 text-zinc-100'
-                          : 'border-red-700/20 bg-black/45 text-zinc-300 hover:border-red-600/60'
+                          ? 'ep-key-active pk-fg'
+                          : 'pk-surface pk-muted hover:border-white/40'
                       }`}
                     >
                       <span className="font-mono font-semibold">
                         {x0} XOR {x1} → {target}
                       </span>
                       <span className="flex items-center gap-3">
-                        <span className="text-zinc-400">{pred.toFixed(2)}</span>
-                        <span className={ok ? 'text-emerald-400 font-semibold' : 'text-red-500 font-semibold'}>
+                        <span className="pk-muted">{pred.toFixed(2)}</span>
+                        <span className={ok ? 'text-emerald-400 font-semibold' : 'text-red-400 font-semibold'}>
                           {ok ? `✓ ${out}` : `✗ ${out}`}
                         </span>
                       </span>
