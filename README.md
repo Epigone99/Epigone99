@@ -2,7 +2,7 @@
 
 # E P I G O N E
 
-**Étudiant en 1ʳᵉ année PGE à Epitech (Marseille) · C · CSFML · Systèmes · Machine Learning *from scratch***
+**Étudiant en 1ʳᵉ année PGE à Epitech (Marseille) · C · CSFML · Systèmes · Machine Learning
 
 <br />
 
